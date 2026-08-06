@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人工作台</title>
+<style>
+:root {
+  --primary: #6366f1;
+  --primary-light: #818cf8;
+  --primary-dark: #4f46e5;
+  --success: #22c55e;
+  --success-light: #4ade80;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --gold: #fbbf24;
+  --bg: #f1f5f9;
+  --card-bg: #ffffff;
+  --text: #1e293b;
+  --text-light: #64748b;
+  --text-lighter: #94a3b8;
+  --border: #e2e8f0;
+  --sidebar-bg: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
+  --shadow-xl: 0 20px 40px -10px rgba(0,0,0,0.12);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --sidebar-w: 250px;
+  --c-english: #6366f1;
+  --c-housework: #06b6d4;
+  --c-baduanjin: #22c55e;
+  --c-expense: #f97316;
+  --c-savings: #ec4899;
+  --c-kids: #8b5cf6;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.03);
+}
+
+.sidebar-header {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-header .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-header .logo-icon {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 10px rgba(99,102,241,0.3);
+}
+
+.sidebar-header .logo-text {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sidebar-header .logo-sub {
+  font-size: 11px;
+  color: var(--text-lighter);
+  margin-top: 1px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-lighter);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 12px 12px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-light);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 2px;
+  position: relative;
+  user-select: none;
+}
+
+.nav-item:hover {
+  background: #f8fafc;
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(129,140,248,0.06));
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  background: var(--primary);
+  border-radius: 0 3px 3px 0;
+}
+
+.nav-item .nav-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.nav-item .nav-badge {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: all 0.2s;
+}
+
+.nav-item .nav-badge.done {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.reward-mini {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+  border: 1px solid #fcd34d;
+}
+
+.reward-mini .label {
+  font-size: 11px;
+  color: #92400e;
+  font-weight: 600;
+}
+
+.reward-mini .amount {
+  font-size: 22px;
+  font-weight: 800;
+  color: #b45309;
+  margin: 2px 0;
+}
+
+.reward-mini .sub {
+  font-size: 10px;
+  color: #a16207;
+}
+
+/* ===== Main Content ===== */
+.content {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+}
+
+.topbar {
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(10px);
+}
+
+.topbar-left h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.topbar-left .subtitle {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.week-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--text-light);
+  transition: all 0.2s;
+}
+
+.week-nav-btn:hover:not(:disabled) {
+  background: var(--bg);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.week-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.week-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 120px;
+  text-align: center;
+}
+
+.main-body {
+  padding: 28px 32px;
+  max-width: 1100px;
+}
+
+/* ===== Overview ===== */
+.overview-hero {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 30px rgba(99,102,241,0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.overview-hero::after {
+  content: '';
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+
+.overview-hero::before {
+  content: '';
+  position: absolute;
+  right: 60px;
+  bottom: -60px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+
+.hero-info { position: relative; z-index: 1; }
+
+.hero-info .greeting {
+  font-size: 14px;
+  opacity: 0.85;
+  margin-bottom: 6px;
+}
+
+.hero-info .week-title {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.hero-info .week-range {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.hero-progress-ring {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  z-index: 1;
+}
+
+.hero-progress-ring svg {
+  transform: rotate(-90deg);
+}
+
+.hero-progress-ring .ring-bg {
+  fill: none;
+  stroke: rgba(255,255,255,0.2);
+  stroke-width: 8;
+}
+
+.hero-progress-ring .ring-fg {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.hero-progress-ring .ring-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.hero-progress-ring .ring-text .num {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.hero-progress-ring .ring-text .label {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cat-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.cat-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.cat-card .cat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cat-card .cat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #fff;
+}
+
+.cat-card .cat-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cat-card .cat-status {
+  font-size: 12px;
+  color: var(--text-lighter);
+  margin-top: 1px;
+}
+
+.cat-card .cat-progress-bar {
+  height: 6px;
+  background: var(--bg);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.cat-card .cat-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.cat-card .cat-progress-text {
+  font-size: 12px;
+  color: var(--text-light);
+  display: flex;
+  justify-content: space-between;
+}
+
+.cat-card .cat-progress-text .done-mark {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.cat-card.completed {
+  border-color: var(--success);
+  border-width: 1.5px;
+}
+
+.cat-card.completed::after {
+  content: '✓';
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 22px;
+  height: 22px;
+  background: var(--success);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reward-banner {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.reward-banner.claimable {
+  background: linear-gradient(135deg, #fef3c7, #fffbeb);
+  border-color: var(--gold);
+  border-width: 2px;
+  box-shadow: 0 4px 20px rgba(251,191,36,0.2);
+}
+
+.reward-banner.claimed {
+  background: #f0fdf4;
+  border-color: var(--success);
+}
+
+.reward-info { display: flex; align-items: center; gap: 16px; }
+
+.reward-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  background: #f8fafc;
+}
+
+.reward-banner.claimable .reward-icon {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+}
+
+.reward-banner.claimed .reward-icon {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #fff;
+}
+
+.reward-text .reward-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.reward-text .reward-desc {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+.reward-btn {
+  padding: 12px 28px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.reward-btn.claim {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(245,158,11,0.35);
+  animation: pulse 2s infinite;
+}
+
+.reward-btn.claim:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(245,158,11,0.45);
+}
+
+.reward-btn.disabled {
+  background: var(--bg);
+  color: var(--text-lighter);
+  cursor: not-allowed;
+}
+
+.reward-btn.done {
+  background: #f0fdf4;
+  color: var(--success);
+  cursor: default;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(245,158,11,0.35); }
+  50% { box-shadow: 0 4px 20px rgba(245,158,11,0.55); }
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.stat-card .stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.stat-card .stat-label {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* ===== Daily Check-in View ===== */
+.checkin-view {
+  max-width: 760px;
+}
+
+.view-header {
+  margin-bottom: 24px;
+}
+
+.view-header .view-title {
+  font-size: 22px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.view-header .view-desc {
+  font-size: 14px;
+  color: var(--text-light);
+  margin-top: 6px;
+}
+
+.checkin-progress-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.checkin-progress-card .pc-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.checkin-progress-card .pc-ring {
+  width: 56px;
+  height: 56px;
+  position: relative;
+}
+
+.checkin-progress-card .pc-ring svg {
+  transform: rotate(-90deg);
+}
+
+.checkin-progress-card .pc-ring .pc-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.checkin-progress-card .pc-info .pc-label {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.checkin-progress-card .pc-info .pc-count {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.checkin-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.checkin-day {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 16px 8px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+}
+
+.checkin-day:hover:not(.disabled) {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.checkin-day.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.checkin-day.checked {
+  color: #fff;
+}
+
+.checkin-day .day-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+  margin-bottom: 6px;
+}
+
+.checkin-day.checked .day-name {
+  color: rgba(255,255,255,0.85);
+}
+
+.checkin-day .day-date {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.checkin-day.checked .day-date {
+  color: #fff;
+}
+
+.checkin-day .day-check {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: transparent;
+  transition: all 0.25s;
+}
+
+.checkin-day.checked .day-check {
+  border-color: rgba(255,255,255,0.5);
+  color: #fff;
+  background: rgba(255,255,255,0.2);
+}
+
+.checkin-day.today {
+  border-style: dashed;
+}
+
+.checkin-day.today::before {
+  content: '今天';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  background: var(--primary);
+  color: #fff;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.notes-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.notes-card .notes-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notes-card textarea {
+  width: 100%;
+  min-height: 80px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  color: var(--text);
+  background: #f8fafc;
+  transition: border 0.2s;
+}
+
+.notes-card textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #fff;
+}
+
+/* ===== Expense / Savings View ===== */
+.amount-view {
+  max-width: 640px;
+}
+
+.amount-input-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.amount-input-card .ai-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.amount-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8fafc;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 4px 4px 20px;
+  transition: border 0.2s;
+}
+
+.amount-input-wrap:focus-within {
+  border-color: var(--primary);
+  background: #fff;
+}
+
+.amount-input-wrap .currency {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-light);
+}
+
+.amount-input-wrap input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  padding: 12px 8px;
+  font-family: inherit;
+}
+
+.amount-input-wrap input:focus {
+  outline: none;
+}
+
+.amount-input-wrap .save-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.amount-input-wrap .save-btn:hover {
+  background: var(--primary-dark);
+}
+
+.amount-input-wrap .save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.amount-quick-tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.amount-quick-tag {
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  font-size: 13px;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.amount-quick-tag:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.amount-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.summary-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.summary-card .sc-label {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 6px;
+}
+
+.summary-card .sc-value {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.summary-card .sc-value.expense { color: var(--c-expense); }
+.summary-card .sc-value.savings { color: var(--c-savings); }
+
+.history-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.history-card .hc-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: #f8fafc;
+  transition: background 0.2s;
+}
+
+.history-item:hover {
+  background: #f1f5f9;
+}
+
+.history-item .hi-week {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.history-item .hi-amount {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.history-item.current {
+  background: linear-gradient(135deg, rgba(99,102,241,0.06), rgba(129,140,248,0.03));
+  border: 1px solid rgba(99,102,241,0.15);
+}
+
+.history-empty {
+  text-align: center;
+  padding: 30px 0;
+  color: var(--text-lighter);
+  font-size: 13px;
+}
+
+/* ===== Reward Modal ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-box {
+  background: #fff;
+  border-radius: 24px;
+  padding: 40px;
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  transform: scale(0.85);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.modal-overlay.show .modal-box {
+  transform: scale(1);
+}
+
+.modal-box .celebration-emoji {
+  font-size: 60px;
+  margin-bottom: 8px;
+  animation: bounce 0.6s ease;
+}
+
+.modal-box .modal-title {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.modal-box .modal-desc {
+  font-size: 15px;
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+
+.modal-box .reward-amount-display {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  border: 2px solid #fcd34d;
+}
+
+.modal-box .reward-amount-display .ra-num {
+  font-size: 42px;
+  font-weight: 900;
+  color: #b45309;
+}
+
+.modal-box .reward-amount-display .ra-label {
+  font-size: 13px;
+  color: #92400e;
+  font-weight: 600;
+}
+
+.modal-box .modal-close-btn {
+  padding: 12px 40px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.modal-box .modal-close-btn:hover {
+  background: var(--primary-dark);
+  transform: scale(1.05);
+}
+
+@keyframes bounce {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 999;
+  animation: confetti-fall 3s linear forwards;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--text);
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 2000;
+  opacity: 0;
+  transition: all 0.3s;
+  box-shadow: var(--shadow-xl);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast.success { background: var(--success); }
+.toast.warning { background: var(--warning); }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .overview-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-row { grid-template-columns: 1fr; }
+  .amount-summary { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+  .sidebar.open { transform: translateX(0); }
+  .content { margin-left: 0; }
+  .checkin-grid { grid-template-columns: repeat(4, 1fr); }
+  .overview-grid { grid-template-columns: 1fr; }
+  .main-body { padding: 16px; }
+  .topbar { padding: 14px 16px; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">✦</div>
+        <div>
+          <div class="logo-text">个人工作台</div>
+          <div class="logo-sub">Weekly Check-in</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <!-- Nav items injected by JS -->
+    </nav>
+    <div class="sidebar-footer">
+      <div class="reward-mini">
+        <div class="label">累计获得消费额度</div>
+        <div class="amount">¥<span id="totalRewards">0</span></div>
+        <div class="sub" id="rewardCount">已完成 0 周</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="pageTitle">概览</h1>
+        <div class="subtitle" id="pageSubtitle"></div>
+      </div>
+      <div class="week-nav">
+        <button class="week-nav-btn" id="prevWeek" title="上一周">‹</button>
+        <div class="week-label" id="weekLabel"></div>
+        <button class="week-nav-btn" id="nextWeek" title="下一周">›</button>
+      </div>
+    </div>
+    <div class="main-body" id="mainBody">
+      <!-- Content injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Reward Modal -->
+<div class="modal-overlay" id="rewardModal">
+  <div class="modal-box">
+    <div class="celebration-emoji">🎉</div>
+    <div class="modal-title">恭喜完成本周打卡！</div>
+    <div class="modal-desc">你已完成本周全部6项打卡任务，获得消费额度奖励！</div>
+    <div class="reward-amount-display">
+      <div class="ra-num">¥100</div>
+      <div class="ra-label">消费额度</div>
+    </div>
+    <button class="modal-close-btn" id="modalCloseBtn">太棒了！</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Data Layer =====
+const STORAGE_KEY = 'personal_workbench_data';
+
+const CATEGORIES = [
+  { key: 'english',   name: '英语练习',   icon: '📖', desc: '每日英语学习打卡', color: '#6366f1', type: 'daily' },
+  { key: 'housework', name: '家务收拾',   icon: '🏠', desc: '保持居家整洁有序',   color: '#06b6d4', type: 'daily' },
+  { key: 'baduanjin', name: '八段锦练习', icon: '🧘', desc: '强身健体每日一练',   color: '#22c55e', type: 'daily' },
+  { key: 'expense',   name: '周支出',     icon: '💰', desc: '记录本周消费支出',   color: '#f97316', type: 'amount' },
+  { key: 'savings',   name: '周存钱',     icon: '🐷', desc: '坚持每周储蓄积累',   color: '#ec4899', type: 'amount' },
+  { key: 'kidsStudy', name: '儿童学习',   icon: '🎒', desc: '陪伴孩子每日学习',   color: '#8b5cf6', type: 'daily' },
+];
+
+const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { weeks: {}, totalRewards: 0, rewardHistory: [] };
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+}
+
+function getWeekStart(date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  return d;
+}
+
+function getWeekKey(date) {
+  const d = getWeekStart(date);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function weekKeyToDate(weekKey) {
+  const [y, m, d] = weekKey.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function formatDateRange(weekKey) {
+  const start = weekKeyToDate(weekKey);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  return `${start.getMonth()+1}/${start.getDate()} - ${end.getMonth()+1}/${end.getDate()}`;
+}
+
+function getWeekData(weekKey) {
+  if (!state.data.weeks[weekKey]) {
+    state.data.weeks[weekKey] = {
+      english:   { days: [false,false,false,false,false,false,false], notes: '' },
+      housework: { days: [false,false,false,false,false,false,false], notes: '' },
+      baduanjin: { days: [false,false,false,false,false,false,false], notes: '' },
+      kidsStudy: { days: [false,false,false,false,false,false,false], notes: '' },
+      expense:   { amount: null, note: '' },
+      savings:   { amount: null, note: '' },
+      rewardClaimed: false
+    };
+  }
+  return state.data.weeks[weekKey];
+}
+
+function isCategoryComplete(cat, weekData) {
+  if (cat.type === 'daily') {
+    return weekData[cat.key].days.every(d => d === true);
+  } else {
+    return weekData[cat.key].amount != null && weekData[cat.key].amount > 0;
+  }
+}
+
+function getCompletedCount(weekKey) {
+  const wd = getWeekData(weekKey);
+  return CATEGORIES.filter(c => isCategoryComplete(c, wd)).length;
+}
+
+function getCategoryProgress(cat, weekData) {
+  if (cat.type === 'daily') {
+    const done = weekData[cat.key].days.filter(d => d).length;
+    return { done, total: 7, percent: Math.round(done / 7 * 100) };
+  } else {
+    const done = (weekData[cat.key].amount != null && weekData[cat.key].amount > 0) ? 1 : 0;
+    return { done, total: 1, percent: done * 100 };
+  }
+}
+
+// ===== State =====
+const state = {
+  currentView: 'overview',
+  currentWeek: getWeekKey(new Date()),
+  todayWeek: getWeekKey(new Date()),
+  data: loadData()
+};
+
+// ===== Navigation =====
+function buildNav() {
+  const nav = document.getElementById('sidebarNav');
+  const weekData = getWeekData(state.currentWeek);
+
+  let html = '<div class="nav-section-label">工作台</div>';
+  html += `<div class="nav-item ${state.currentView==='overview'?'active':''}" data-view="overview">
+    <div class="nav-icon" style="background:#f1f5f9">📊</div>
+    <span>本周概览</span>
+  </div>`;
+
+  html += '<div class="nav-section-label">打卡任务</div>';
+  CATEGORIES.forEach(cat => {
+    const wd = getWeekData(state.currentWeek);
+    const complete = isCategoryComplete(cat, wd);
+    html += `<div class="nav-item ${state.currentView===cat.key?'active':''}" data-view="${cat.key}">
+      <div class="nav-icon" style="background:${cat.color}1a;color:${cat.color}">${cat.icon}</div>
+      <span>${cat.name}</span>
+      <div class="nav-badge ${complete?'done':''}"></div>
+    </div>`;
+  });
+
+  nav.innerHTML = html;
+
+  nav.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      state.currentView = item.dataset.view;
+      render();
+    });
+  });
+}
+
+// ===== Rendering =====
+function render() {
+  buildNav();
+  renderTopbar();
+  renderContent();
+  updateRewardMini();
+}
+
+function renderTopbar() {
+  const titles = {
+    overview: { title: '本周概览', sub: '查看打卡进度与奖励状态' },
+    english:   { title: '英语练习', sub: '每日英语学习打卡' },
+    housework: { title: '家务收拾', sub: '保持居家整洁有序' },
+    baduanjin: { title: '八段锦练习', sub: '强身健体每日一练' },
+    expense:   { title: '周支出', sub: '记录本周消费支出' },
+    savings:   { title: '周存钱', sub: '坚持每周储蓄积累' },
+    kidsStudy: { title: '儿童学习', sub: '陪伴孩子每日学习' },
+  };
+  const t = titles[state.currentView] || titles.overview;
+  document.getElementById('pageTitle').textContent = t.title;
+  document.getElementById('pageSubtitle').textContent = t.sub;
+
+  document.getElementById('weekLabel').textContent = formatDateRange(state.currentWeek);
+  document.getElementById('prevWeek').disabled = false;
+  document.getElementById('nextWeek').disabled = (state.currentWeek >= state.todayWeek);
+}
+
+function renderContent() {
+  const body = document.getElementById('mainBody');
+  if (state.currentView === 'overview') {
+    renderOverview(body);
+  } else {
+    const cat = CATEGORIES.find(c => c.key === state.currentView);
+    if (cat.type === 'daily') {
+      renderDailyCheckin(body, cat);
+    } else {
+      renderAmountView(body, cat);
+    }
+  }
+}
+
+function renderOverview(body) {
+  const wd = getWeekData(state.currentWeek);
+  const completed = getCompletedCount(state.currentWeek);
+  const total = CATEGORIES.length;
+  const percent = Math.round(completed / total * 100);
+  const circumference = 2 * Math.PI * 48;
+  const offset = circumference * (1 - completed / total);
+
+  let html = `
+    <div class="overview-hero">
+      <div class="hero-info">
+        <div class="greeting">本周打卡进度</div>
+        <div class="week-title">${formatDateRange(state.currentWeek)}</div>
+        <div class="week-range">完成 ${completed}/${total} 项任务即可领取 ¥100 消费额度</div>
+      </div>
+      <div class="hero-progress-ring">
+        <svg width="110" height="110">
+          <circle class="ring-bg" cx="55" cy="55" r="48"></circle>
+          <circle class="ring-fg" cx="55" cy="55" r="48"
+            stroke-dasharray="${circumference}"
+            stroke-dashoffset="${offset}"></circle>
+        </svg>
+        <div class="ring-text">
+          <div class="num">${percent}%</div>
+          <div class="label">${completed}/${total}</div>
+        </div>
+      </div>
+    </div>`;
+
+  // Category cards
+  html += '<div class="overview-grid">';
+  CATEGORIES.forEach(cat => {
+    const prog = getCategoryProgress(cat, wd);
+    const complete = isCategoryComplete(cat, wd);
+    html += `<div class="cat-card ${complete?'completed':''}" data-cat="${cat.key}">
+      <div class="cat-header">
+        <div class="cat-icon" style="background:${cat.color}">${cat.icon}</div>
+        <div>
+          <div class="cat-name">${cat.name}</div>
+          <div class="cat-status">${complete ? '已完成' : (cat.type === 'daily' ? `${prog.done}/7 天` : '待记录')}</div>
+        </div>
+      </div>
+      <div class="cat-progress-bar">
+        <div class="cat-progress-fill" style="width:${prog.percent}%;background:${cat.color}"></div>
+      </div>
+      <div class="cat-progress-text">
+        <span>进度 ${prog.percent}%</span>
+        ${complete ? '<span class="done-mark">✓ 已完成</span>' : `<span>${prog.done}/${prog.total}</span>`}
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Reward banner
+  const canClaim = completed === total && !wd.rewardClaimed;
+  const claimed = wd.rewardClaimed;
+  html += `<div class="reward-banner ${canClaim?'claimable':''} ${claimed?'claimed':''}">
+    <div class="reward-info">
+      <div class="reward-icon">${claimed ? '✓' : (canClaim ? '🎁' : '🔒')}</div>
+      <div class="reward-text">
+        <div class="reward-title">${claimed ? '本周奖励已领取' : (canClaim ? '可以领取本周奖励！' : '完成全部打卡后可领取奖励')}</div>
+        <div class="reward-desc">${claimed ? '本周打卡已全部完成，奖励已领取' : (canClaim ? '点击领取 ¥100 消费额度' : `还差 ${total - completed} 项任务即可领取 ¥100 消费额度`)}</div>
+      </div>
+    </div>
+    ${claimed
+      ? '<button class="reward-btn done">已领取</button>'
+      : (canClaim
+        ? '<button class="reward-btn claim" id="claimRewardBtn">领取 ¥100</button>'
+        : `<button class="reward-btn disabled">差 ${total - completed} 项</button>`)}
+  </div>`;
+
+  // Stats
+  html += `<div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--primary)">${state.data.totalRewards}</div>
+      <div class="stat-label">累计获得消费额度 (¥)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--gold)">${state.data.rewardHistory.length}</div>
+      <div class="stat-label">完成打卡周数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--success)">${calcStreak()}</div>
+      <div class="stat-label">连续完成周数</div>
+    </div>
+  </div>`;
+
+  body.innerHTML = html;
+
+  // Bind events
+  body.querySelectorAll('.cat-card').forEach(card => {
+    card.addEventListener('click', () => {
+      state.currentView = card.dataset.cat;
+      render();
+    });
+  });
+
+  const claimBtn = document.getElementById('claimRewardBtn');
+  if (claimBtn) {
+    claimBtn.addEventListener('click', claimReward);
+  }
+}
+
+function calcStreak() {
+  let streak = 0;
+  let weekKey = state.todayWeek;
+  while (true) {
+    const wd = state.data.weeks[weekKey];
+    if (wd && wd.rewardClaimed) {
+      streak++;
+      const d = weekKeyToDate(weekKey);
+      d.setDate(d.getDate() - 7);
+      weekKey = getWeekKey(d);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function renderDailyCheckin(body, cat) {
+  const wd = getWeekData(state.currentWeek);
+  const catData = wd[cat.key];
+  const doneCount = catData.days.filter(d => d).length;
+  const isComplete = doneCount === 7;
+
+  const weekStart = weekKeyToDate(state.currentWeek);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const isCurrentWeek = state.currentWeek === state.todayWeek;
+
+  const circumference = 2 * Math.PI * 24;
+  const offset = circumference * (1 - doneCount / 7);
+
+  let html = `<div class="checkin-view">
+    <div class="view-header">
+      <div class="view-title"><span style="font-size:26px">${cat.icon}</span> ${cat.name}</div>
+      <div class="view-desc">${cat.desc} · 每天打卡，坚持一周即可获得奖励</div>
+    </div>
+
+    <div class="checkin-progress-card">
+      <div class="pc-left">
+        <div class="pc-ring">
+          <svg width="56" height="56">
+            <circle cx="28" cy="28" r="24" fill="none" stroke="#e2e8f0" stroke-width="6"></circle>
+            <circle cx="28" cy="28" r="24" fill="none" stroke="${cat.color}" stroke-width="6"
+              stroke-linecap="round"
+              stroke-dasharray="${circumference}"
+              stroke-dashoffset="${offset}"
+              style="transition:stroke-dashoffset 0.5s"></circle>
+          </svg>
+          <div class="pc-text" style="color:${cat.color}">${doneCount}<span style="font-size:10px;color:var(--text-light)">/7</span></div>
+        </div>
+        <div class="pc-info">
+          <div class="pc-label">本周打卡进度</div>
+          <div class="pc-count">${isComplete ? '✅ 已全部完成' : `还差 ${7 - doneCount} 天`}</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;color:var(--text-light)">完成状态</div>
+        <div style="font-size:18px;font-weight:800;color:${isComplete?'var(--success)':'var(--text-light)'}">
+          ${isComplete ? '完成' : '进行中'}
+        </div>
+      </div>
+    </div>
+
+    <div class="checkin-grid">`;
+
+  for (let i = 0; i < 7; i++) {
+    const dayDate = new Date(weekStart);
+    dayDate.setDate(dayDate.getDate() + i);
+    const isToday = dayDate.getTime() === today.getTime();
+    const isFuture = dayDate.getTime() > today.getTime() && isCurrentWeek;
+    const checked = catData.days[i];
+
+    html += `<div class="checkin-day ${checked?'checked':''} ${isToday?'today':''} ${isFuture?'disabled':''}"
+      ${isFuture ? '' : `data-day="${i}"`}
+      style="${checked ? `border-color:${cat.color};background:${cat.color}` : ''}">
+      <div class="day-name">${DAY_NAMES[i]}</div>
+      <div class="day-date">${dayDate.getMonth()+1}/${dayDate.getDate()}</div>
+      <div class="day-check">${checked ? '✓' : ''}</div>
+    </div>`;
+  }
+
+  html += `</div>
+
+    <div class="notes-card">
+      <div class="notes-label">📝 本周笔记</div>
+      <textarea placeholder="记录本周学习心得、完成情况..." data-notes="${cat.key}">${catData.notes || ''}</textarea>
+    </div>
+  </div>`;
+
+  body.innerHTML = html;
+
+  // Bind check-in events
+  body.querySelectorAll('.checkin-day:not(.disabled)').forEach(el => {
+    el.addEventListener('click', () => {
+      const dayIdx = parseInt(el.dataset.day);
+      catData.days[dayIdx] = !catData.days[dayIdx];
+      saveData();
+      render();
+
+      if (catData.days[dayIdx]) {
+        showToast('打卡成功！💪', 'success');
+        checkAutoReward();
+      }
+    });
+  });
+
+  // Bind notes
+  const textarea = body.querySelector('textarea[data-notes]');
+  if (textarea) {
+    let saveTimer;
+    textarea.addEventListener('input', () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        catData.notes = textarea.value;
+        saveData();
+      }, 500);
+    });
+  }
+}
+
+function renderAmountView(body, cat) {
+  const wd = getWeekData(state.currentWeek);
+  const catData = wd[cat.key];
+  const isExpense = cat.key === 'expense';
+
+  // Build history
+  const weekKeys = Object.keys(state.data.weeks).sort().reverse();
+  const historyItems = weekKeys.map(wk => {
+    const w = state.data.weeks[wk];
+    const amount = w[cat.key]?.amount;
+    if (amount != null && amount > 0) {
+      return { week: wk, amount, isCurrent: wk === state.currentWeek };
+    }
+    return null;
+  }).filter(Boolean);
+
+  const totalAmount = historyItems.reduce((sum, h) => sum + h.amount, 0);
+  const avgAmount = historyItems.length > 0 ? Math.round(totalAmount / historyItems.length) : 0;
+
+  let html = `<div class="amount-view">
+    <div class="view-header">
+      <div class="view-title"><span style="font-size:26px">${cat.icon}</span> ${cat.name}</div>
+      <div class="view-desc">${cat.desc} · ${isExpense ? '记录本周支出，理性消费' : '坚持每周储蓄，积少成多'}</div>
+    </div>
+
+    <div class="amount-input-card">
+      <div class="ai-label">📊 本周${isExpense ? '支出' : '储蓄'}金额</div>
+      <div class="amount-input-wrap">
+        <span class="currency">¥</span>
+        <input type="number" id="amountInput" placeholder="0" value="${catData.amount || ''}" min="0" step="0.01">
+        <button class="save-btn" id="saveAmountBtn">保存</button>
+      </div>
+      <div class="amount-quick-tags">
+        ${isExpense
+          ? [50, 100, 200, 500, 1000].map(v => `<div class="amount-quick-tag" data-val="${v}">¥${v}</div>`).join('')
+          : [100, 200, 500, 1000, 2000].map(v => `<div class="amount-quick-tag" data-val="${v}">¥${v}</div>`).join('')}
+      </div>
+    </div>
+
+    <div class="amount-summary">
+      <div class="summary-card">
+        <div class="sc-label">累计${isExpense ? '支出' : '储蓄'}总额</div>
+        <div class="sc-value ${cat.key}">¥${totalAmount.toLocaleString()}</div>
+      </div>
+      <div class="summary-card">
+        <div class="sc-label">每周平均</div>
+        <div class="sc-value ${cat.key}">¥${avgAmount.toLocaleString()}</div>
+      </div>
+    </div>
+
+    <div class="history-card">
+      <div class="hc-title">📜 历史记录</div>
+      <div class="history-list">`;
+
+  if (historyItems.length === 0) {
+    html += '<div class="history-empty">暂无记录，开始记录第一笔吧！</div>';
+  } else {
+    historyItems.forEach(h => {
+      html += `<div class="history-item ${h.isCurrent?'current':''}">
+        <span class="hi-week">${formatDateRange(h.week)}${h.isCurrent?' · 本周':''}</span>
+        <span class="hi-amount" style="color:${cat.color}">¥${h.amount.toLocaleString()}</span>
+      </div>`;
+    });
+  }
+
+  html += `</div></div></div>`;
+  body.innerHTML = html;
+
+  // Bind events
+  const input = document.getElementById('amountInput');
+  const saveBtn = document.getElementById('saveAmountBtn');
+
+  saveBtn.addEventListener('click', () => {
+    const val = parseFloat(input.value);
+    if (isNaN(val) || val < 0) {
+      showToast('请输入有效金额', 'warning');
+      return;
+    }
+    catData.amount = val;
+    saveData();
+    render();
+    showToast('保存成功！', 'success');
+    checkAutoReward();
+  });
+
+  body.querySelectorAll('.amount-quick-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+      input.value = tag.dataset.val;
+      input.focus();
+    });
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') saveBtn.click();
+  });
+}
+
+// ===== Reward Logic =====
+function checkAutoReward() {
+  const completed = getCompletedCount(state.currentWeek);
+  const wd = getWeekData(state.currentWeek);
+  if (completed === CATEGORIES.length && !wd.rewardClaimed) {
+    // Don't auto-claim, but show a hint
+    setTimeout(() => {
+      if (state.currentView !== 'overview') {
+        showToast('🎉 全部打卡完成！去概览页领取奖励吧！', 'success');
+      }
+    }, 300);
+  }
+}
+
+function claimReward() {
+  const wd = getWeekData(state.currentWeek);
+  const completed = getCompletedCount(state.currentWeek);
+
+  if (completed < CATEGORIES.length) {
+    showToast('请先完成全部打卡任务', 'warning');
+    return;
+  }
+  if (wd.rewardClaimed) {
+    showToast('本周奖励已领取', 'warning');
+    return;
+  }
+
+  wd.rewardClaimed = true;
+  state.data.totalRewards += 100;
+  state.data.rewardHistory.push({
+    week: state.currentWeek,
+    date: new Date().toISOString(),
+    amount: 100
+  });
+  saveData();
+
+  showRewardModal();
+  fireConfetti();
+  render();
+}
+
+function showRewardModal() {
+  document.getElementById('rewardModal').classList.add('show');
+}
+
+function hideRewardModal() {
+  document.getElementById('rewardModal').classList.remove('show');
+}
+
+function fireConfetti() {
+  const colors = ['#fbbf24', '#f59e0b', '#ec4899', '#8b5cf6', '#6366f1', '#22c55e', '#06b6d4'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      el.style.width = (6 + Math.random() * 8) + 'px';
+      el.style.height = (6 + Math.random() * 8) + 'px';
+      el.style.animationDuration = (2 + Math.random() * 2) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+// ===== Toast =====
+let toastTimer;
+function showToast(msg, type = '') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.className = 'toast ' + type;
+  }, 2500);
+}
+
+// ===== Reward Mini =====
+function updateRewardMini() {
+  document.getElementById('totalRewards').textContent = state.data.totalRewards;
+  document.getElementById('rewardCount').textContent = `已完成 ${state.data.rewardHistory.length} 周`;
+}
+
+// ===== Week Navigation =====
+document.getElementById('prevWeek').addEventListener('click', () => {
+  const d = weekKeyToDate(state.currentWeek);
+  d.setDate(d.getDate() - 7);
+  state.currentWeek = getWeekKey(d);
+  render();
+});
+
+document.getElementById('nextWeek').addEventListener('click', () => {
+  if (state.currentWeek >= state.todayWeek) return;
+  const d = weekKeyToDate(state.currentWeek);
+  d.setDate(d.getDate() + 7);
+  state.currentWeek = getWeekKey(d);
+  render();
+});
+
+document.getElementById('modalCloseBtn').addEventListener('click', hideRewardModal);
+document.getElementById('rewardModal').addEventListener('click', (e) => {
+  if (e.target.id === 'rewardModal') hideRewardModal();
+});
+
+// ===== Init =====
+render();
+</script>
+</body>
+</html>
